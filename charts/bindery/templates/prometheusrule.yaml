@@ -1,0 +1,46 @@
+{{- if and .Values.metrics.prometheusRule.enabled (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") -}}
+{{- $pr := .Values.metrics.prometheusRule -}}
+{{- $r := $pr.rules -}}
+{{- $sel := include "bindery.metricsSelector" . -}}
+{{- $win := $r.downloadsFailing.window | default "24h" -}}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "common.fullname" . }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+    {{- with $pr.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  groups:
+    - name: bindery
+      rules:
+        {{- if $r.down.enabled }}
+        - alert: BinderyDown
+          expr: |
+            (up{ {{ $sel }} } == 0) or absent(up{ {{ $sel }} })
+          for: {{ $r.down.for | default "15m" }}
+          labels:
+            severity: {{ $r.down.severity | default "warning" }}
+          annotations:
+            summary: Bindery has no healthy scrape target
+            description: Prometheus cannot scrape Bindery in {{ .Release.Namespace }}, or knows no Bindery target there.
+        {{- end }}
+        {{- if $r.downloadsFailing.enabled }}
+        # The 2026 outage shape: grabs keep failing and nothing imports.
+        - alert: BinderyDownloadsFailing
+          expr: |
+            (
+              delta(bindery_queue_items{ {{ $sel }}, state="failed" }[{{ $win }}]) > 0
+              or sum(increase(bindery_imports_total{ {{ $sel }}, result=~"failed|blocked" }[{{ $win }}])) > 0
+            )
+            and on() (sum(increase(bindery_imports_total{ {{ $sel }}, result="imported" }[{{ $win }}])) or on() vector(0)) == 0
+          for: {{ $r.downloadsFailing.for | default "30m" }}
+          labels:
+            severity: {{ $r.downloadsFailing.severity | default "warning" }}
+          annotations:
+            summary: Bindery downloads or imports failing with no successful import in {{ $win }}
+            description: Downloads failed or imports were blocked in {{ .Release.Namespace }} over the last {{ $win }}, and nothing was imported. The Queue page shows why.
+        {{- end }}
+{{- end }}

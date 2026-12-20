@@ -1,0 +1,54 @@
+{{- /*
+  Plain-HTTP ingress for the OPDS catalogue only, for e-readers that cannot do
+  TLS. It routes only the ingressOpds.path prefix and deliberately has no tls
+  block, so the UI login is never served over this host without TLS.
+*/ -}}
+{{- if .Values.ingressOpds.enabled -}}
+{{- $fullName := include "common.fullname" . -}}
+{{- $svcPort := .Values.service.port -}}
+{{- $host := required "ingressOpds.host is required when ingressOpds.enabled is true" .Values.ingressOpds.host -}}
+{{- $path := .Values.ingressOpds.path | default "/opds" -}}
+{{- if and .Values.ingressOpds.className (not (semverCompare ">=1.18-0" .Capabilities.KubeVersion.GitVersion)) }}
+  {{- if not (hasKey .Values.ingressOpds.annotations "kubernetes.io/ingress.class") }}
+  {{- $_ := set .Values.ingressOpds.annotations "kubernetes.io/ingress.class" .Values.ingressOpds.className}}
+  {{- end }}
+{{- end }}
+{{- if semverCompare ">=1.19-0" .Capabilities.KubeVersion.GitVersion -}}
+apiVersion: networking.k8s.io/v1
+{{- else if semverCompare ">=1.14-0" .Capabilities.KubeVersion.GitVersion -}}
+apiVersion: networking.k8s.io/v1beta1
+{{- else -}}
+apiVersion: extensions/v1beta1
+{{- end }}
+kind: Ingress
+metadata:
+  name: {{ $fullName }}-opds
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+  {{- with .Values.ingressOpds.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- if and .Values.ingressOpds.className (semverCompare ">=1.18-0" .Capabilities.KubeVersion.GitVersion) }}
+  ingressClassName: {{ .Values.ingressOpds.className }}
+  {{- end }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: {{ $path }}
+            {{- if semverCompare ">=1.18-0" $.Capabilities.KubeVersion.GitVersion }}
+            pathType: Prefix
+            {{- end }}
+            backend:
+              {{- if semverCompare ">=1.19-0" $.Capabilities.KubeVersion.GitVersion }}
+              service:
+                name: {{ $fullName }}
+                port:
+                  number: {{ $svcPort }}
+              {{- else }}
+              serviceName: {{ $fullName }}
+              servicePort: {{ $svcPort }}
+              {{- end }}
+{{- end }}

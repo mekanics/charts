@@ -1,0 +1,244 @@
+# -- Bindery supports exactly one replica: it keeps its data in a single SQLite
+# file and runs its scheduler in-process with no leader election. The chart
+# refuses to render for any value above 1 (templates/validate.yaml). 0 is
+# allowed so a release can be scaled down for maintenance.
+replicaCount: 1
+
+# Number of old ReplicaSets to retain for rollback purposes
+revisionHistoryLimit: 3
+
+# -- Using Recreate strategy because:
+# - The config volume contains a SQLite database
+# - SQLite requires exclusive write access
+# - ReadWriteOnce PVC can only be mounted by one pod at a time
+# - During updates, we need the old pod to terminate completely before the new one starts
+strategyType: Recreate
+
+image:
+  repository: ghcr.io/vavallee/bindery
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag:
+
+imagePullSecrets: []
+nameOverride: ''
+fullnameOverride: ''
+
+# Annotations to add to the Deployment resource
+annotations: {}
+
+podAnnotations: {}
+
+# The image is distroless and runs fine as any non-root user.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+# The root filesystem is read-only; the chart always mounts an emptyDir at /tmp.
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8787
+
+# Main ingress for the web UI and API. Put TLS on it: the UI has a login.
+ingress:
+  enabled: false
+  className: ''
+  annotations: {}
+  hosts: []
+  #  - host: books.example.local
+  #    paths:
+  #      - path: /
+  #        pathType: Prefix
+  tls: []
+  #  - secretName: books-tls
+  #    hosts:
+  #      - books.example.local
+
+# -- Optional second ingress that serves only the OPDS catalogue over plain
+# HTTP, for e-readers that cannot do TLS. It routes the /opds prefix only and
+# never has a tls block; the UI and API stay behind the main ingress.
+# With ingress-nginx, set `nginx.ingress.kubernetes.io/ssl-redirect: 'false'`
+# so readers are not redirected to HTTPS.
+ingressOpds:
+  enabled: false
+  className: ''
+  annotations: {}
+  host: ''
+  path: /opds
+
+persistence:
+  config:
+    enabled: false
+    # -- Sets the persistence type
+    # Valid options are pvc, nfs, emptyDir, hostPath, secret, configMap or custom
+    type: pvc
+
+    # -- Where to mount the volume in the main container.
+    # Defaults to `/<name_of_the_volume>`.
+    mountPath: /config
+    # -- Specify if the volume should be mounted read-only.
+    readOnly: false
+    # -- Override the name suffix that is used for this volume.
+    nameOverride:
+
+    # -- Storage Class for the config volume.
+    # If set to `-`, dynamic provisioning is disabled.
+    # If set to something else, the given storageClass is used.
+    # If undefined (the default) or set to null, no storageClassName spec is set, choosing the default provisioner.
+    storageClass: # "-"
+
+    # -- If you want to reuse an existing claim, the name of the existing PVC can be passed here.
+    existingClaim: # your-claim
+
+    # -- Used in conjunction with `existingClaim`. Specifies a sub-path inside the referenced volume instead of its root
+    subPath: # some-subpath
+
+    # -- AccessMode for the persistent volume.
+    # Make sure to select an access mode that is supported by your storage provider!
+    # [[ref]](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)
+    accessMode: ReadWriteOnce
+
+    # -- The amount of storage that is requested for the persistent volume.
+    # Holds bindery.db and the cover cache.
+    size: 4Gi
+
+    # -- Set to true to retain the PVC upon `helm uninstall`
+    retain: false
+
+    # -- Additional labels for the PVC
+    extraLabels: {}
+
+  downloads:
+    enabled: false
+    type: pvc
+    mountPath: /downloads
+    readOnly: false
+    nameOverride:
+    storageClass: # "-"
+    existingClaim: # your-claim
+    subPath: # some-subpath
+    accessMode: ReadWriteMany
+    size: 50Gi
+    retain: false
+    extraLabels: {}
+
+  books:
+    enabled: false
+    type: nfs
+    mountPath: /books
+    readOnly: false
+    # -- NFS server and export, used when type is nfs
+    server:
+    path:
+    subPath: # some-subpath
+
+# Container environment, as a list of {name, value} or {name, valueFrom}.
+# Setting env replaces the whole list, so keep the three defaults below.
+env:
+  - name: BINDERY_PORT
+    value: '8787'
+  - name: BINDERY_DB_PATH
+    value: /config/bindery.db
+  - name: BINDERY_DATA_DIR
+    value: /config
+
+probes:
+  # Generous startup budget: 5*30=150 seconds to open the database and migrate.
+  startup:
+    enabled: true
+    spec:
+      tcpSocket:
+        port: http
+      periodSeconds: 5
+      failureThreshold: 30
+
+  # Readiness round trips the database (2s budget inside the handler, so
+  # timeoutSeconds must exceed it). While it fails the pod leaves the Service
+  # but keeps running.
+  readiness:
+    enabled: true
+    spec:
+      httpGet:
+        path: /api/v1/health/ready
+        port: http
+      timeoutSeconds: 3
+      periodSeconds: 10
+      failureThreshold: 3
+
+  # Liveness stays on the static /api/v1/health on purpose: a probe that
+  # touches the database would restart the pod during long library scans.
+  liveness:
+    enabled: true
+    spec:
+      httpGet:
+        path: /api/v1/health
+        port: http
+      initialDelaySeconds: 30
+      periodSeconds: 10
+      failureThreshold: 5
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+metrics:
+  # Bindery serves Prometheus metrics at /metrics on the http port, without
+  # authentication. The ServiceMonitor and PrometheusRule need the Prometheus
+  # Operator CRDs (monitoring.coreos.com/v1): when the cluster does not serve
+  # that API they render nothing, even when enabled. With `helm template`,
+  # pass `--api-versions monitoring.coreos.com/v1`.
+  serviceMonitor:
+    enabled: false
+    interval: 60s
+    # Extra labels, typically whatever your Prometheus selects on,
+    # e.g. { release: kube-prometheus-stack }.
+    labels: {}
+  prometheusRule:
+    enabled: false
+    labels: {}
+    rules:
+      # BinderyDown: no healthy scrape target (target down or missing).
+      down:
+        enabled: true
+        for: 15m
+        severity: warning
+      # BinderyDownloadsFailing: grabs or imports keep failing and nothing
+      # was imported within the window.
+      downloadsFailing:
+        enabled: true
+        window: 24h
+        for: 30m
+        severity: warning
+
+# Optional pod DNS config, e.g. { options: [{ name: ndots, value: '1' }] }
+dnsConfig: {}
+
+nodeSelector: {}
+
+affinity: {}
+
+tolerations: []
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ''
