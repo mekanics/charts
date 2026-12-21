@@ -1,0 +1,7 @@
+apiVersion: v2
+name: crosspoint-sync
+description: A Helm chart for CrossPoint Sync (KOReader-compatible reading progress, stats and highlights server)
+type: application
+version: 0.1.0
+# renovate datasource=docker depName=ghcr.io/crosspoint-reader/crosspoint-sync
+appVersion: '0.5.1'
