@@ -654,6 +654,18 @@ entries:
     urls:
     - https://github.com/mekanics/charts/releases/download/code-server-3.22.0/code-server-3.22.0.tgz
     version: 3.22.0
+  crosspoint-sync:
+  - apiVersion: v2
+    appVersion: 0.5.1
+    created: "2026-12-21T14:40:48.101595514Z"
+    description: A Helm chart for CrossPoint Sync (KOReader-compatible reading progress,
+      stats and highlights server)
+    digest: 0ee8deb889519fb26676ae43e3b0d21f66b68437fcdf9ee996f94bf108e0d17e
+    name: crosspoint-sync
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/crosspoint-sync-0.1.0/crosspoint-sync-0.1.0.tgz
+    version: 0.1.0
   fava:
   - apiVersion: v2
     appVersion: 0.9.6
@@ -5300,4 +5312,4 @@ entries:
     urls:
     - https://github.com/mekanics/charts/releases/download/work-vacation-planner-1.0.0/work-vacation-planner-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-21T01:47:44.464029735Z"
+generated: "2026-12-21T14:40:48.102711793Z"
