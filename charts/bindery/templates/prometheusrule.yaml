@@ -32,7 +32,7 @@ spec:
         - alert: BinderyDownloadsFailing
           expr: |
             (
-              delta(bindery_queue_items{ {{ $sel }}, state="failed" }[{{ $win }}]) > 0
+              sum(delta(bindery_queue_items{ {{ $sel }}, state="failed" }[{{ $win }}])) > 0
               or sum(increase(bindery_imports_total{ {{ $sel }}, result=~"failed|blocked" }[{{ $win }}])) > 0
             )
             and on() (sum(increase(bindery_imports_total{ {{ $sel }}, result="imported" }[{{ $win }}])) or on() vector(0)) == 0

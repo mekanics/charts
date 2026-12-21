@@ -1,17 +1,16 @@
 {{- range $index, $PVC := .Values.persistence }}
-{{- if and $PVC.enabled (eq (default "pvc" $PVC.type) "pvc") (not $PVC.existingClaim) -}}
-  {{- $persistenceValues := $PVC -}}
-  {{- if not $persistenceValues.nameOverride -}}
-  {{- $_ := set $persistenceValues "nameOverride" $index -}}
-  {{- end -}}
-  {{- $_ := set $ "ObjectValues" (dict "persistence" $persistenceValues) -}}
-
-  {{- $pvcName := include "common.fullname" $ -}}
-  {{- if and (hasKey $persistenceValues "nameOverride") $persistenceValues.nameOverride -}}
-    {{- if not (eq $persistenceValues.nameOverride "-") -}}
-      {{- $pvcName = printf "%v-%v" $pvcName $persistenceValues.nameOverride -}}
-    {{ end -}}
-  {{ end -}}
+{{- if and $PVC.enabled (eq (default "pvc" $PVC.type) "pvc") (not $PVC.existingClaim) }}
+{{- $persistenceValues := $PVC }}
+{{- if not $persistenceValues.nameOverride }}
+{{- $_ := set $persistenceValues "nameOverride" $index }}
+{{- end }}
+{{- $_ := set $ "ObjectValues" (dict "persistence" $persistenceValues) }}
+{{- $pvcName := include "common.fullname" $ }}
+{{- if and (hasKey $persistenceValues "nameOverride") $persistenceValues.nameOverride }}
+{{- if not (eq $persistenceValues.nameOverride "-") }}
+{{- $pvcName = printf "%v-%v" $pvcName $persistenceValues.nameOverride }}
+{{- end }}
+{{- end }}
 ---
 kind: PersistentVolumeClaim
 apiVersion: v1
@@ -31,7 +30,7 @@ spec:
   - {{ $persistenceValues.accessMode | quote }}
   resources:
     requests:
-      storage: {{ $persistenceValues.size | quote }} 
+      storage: {{ $persistenceValues.size | quote }}
   {{- if $persistenceValues.storageClass }}
   {{- if (eq "-" $persistenceValues.storageClass) }}
   storageClassName: ""
@@ -39,6 +38,5 @@ spec:
   storageClassName: "{{ $persistenceValues.storageClass }}"
   {{- end }}
   {{- end }}
-
 {{- end }}
 {{- end }}
