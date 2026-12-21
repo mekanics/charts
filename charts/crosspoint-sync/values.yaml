@@ -1,0 +1,183 @@
+# -- CrossPoint Sync supports exactly one replica: it keeps everything in a
+# single SQLite file and runs its background jobs (metadata fan-in, Hardcover
+# refills, connector syncs) in-process with no leader election. The chart
+# refuses to render for any value above 1 (templates/validate.yaml). 0 is
+# allowed so a release can be scaled down for maintenance.
+replicaCount: 1
+
+# Number of old ReplicaSets to retain for rollback purposes
+revisionHistoryLimit: 3
+
+# -- Recreate, because the data volume holds a SQLite database (with WAL) on a
+# ReadWriteOnce claim: the old pod must be gone before the new one opens it.
+strategyType: Recreate
+
+image:
+  repository: ghcr.io/crosspoint-reader/crosspoint-sync
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag:
+
+imagePullSecrets: []
+nameOverride: ''
+fullnameOverride: ''
+
+# Annotations to add to the Deployment resource
+annotations: {}
+
+podAnnotations: {}
+
+# The image runs as the `node` user (UID/GID 1000).
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+# The root filesystem is read-only; the chart always mounts an emptyDir at /tmp.
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8080
+
+# -- One ingress for the readers, the web app (/app/) and the API.
+# KOReader and CrossPoint readers often cannot validate a private CA, so they
+# need plain HTTP, while the web app needs HTTPS to link services (Hardcover,
+# Readwise ...). To serve the same host both ways with ingress-nginx, add a tls
+# block and set `nginx.ingress.kubernetes.io/ssl-redirect: 'false'`. Set the
+# TRUST_PROXY env var to 'true' so the server sees which requests came in over
+# HTTPS (X-Forwarded-Proto).
+ingress:
+  enabled: false
+  className: ''
+  annotations: {}
+  hosts: []
+  #  - host: reading.example.local
+  #    paths:
+  #      - path: /
+  #        pathType: Prefix
+  tls: []
+  #  - secretName: reading-tls
+  #    hosts:
+  #      - reading.example.local
+
+persistence:
+  data:
+    enabled: false
+    # -- Sets the persistence type
+    # Valid options are pvc, nfs, emptyDir, hostPath, secret, configMap or custom
+    type: pvc
+
+    # -- Where to mount the volume in the main container.
+    # Defaults to `/<name_of_the_volume>`.
+    mountPath: /data
+    # -- Specify if the volume should be mounted read-only.
+    readOnly: false
+    # -- Override the name suffix that is used for this volume.
+    nameOverride:
+
+    # -- Storage Class for the data volume.
+    # If set to `-`, dynamic provisioning is disabled.
+    # If set to something else, the given storageClass is used.
+    # If undefined (the default) or set to null, no storageClassName spec is set, choosing the default provisioner.
+    storageClass: # "-"
+
+    # -- If you want to reuse an existing claim, the name of the existing PVC can be passed here.
+    existingClaim: # your-claim
+
+    # -- Used in conjunction with `existingClaim`. Specifies a sub-path inside the referenced volume instead of its root
+    subPath: # some-subpath
+
+    # -- AccessMode for the persistent volume.
+    # Make sure to select an access mode that is supported by your storage provider!
+    # [[ref]](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)
+    accessMode: ReadWriteOnce
+
+    # -- The amount of storage that is requested for the persistent volume.
+    # Holds crosspoint.db (progress, stats, highlights, cached covers).
+    size: 1Gi
+
+    # -- Set to true to retain the PVC upon `helm uninstall`
+    retain: false
+
+    # -- Additional labels for the PVC
+    extraLabels: {}
+
+# Container environment, as a list of {name, value} or {name, valueFrom}.
+# Setting env replaces the whole list, so keep the two defaults below.
+# Common additions (see the upstream README for all of them):
+#   REGISTRATION_DISABLED: 'true' once your accounts exist
+#   TRUST_PROXY: 'true' behind ingress-nginx
+#   TOKEN_ENC_KEY: from a Secret (valueFrom.secretKeyRef); without it, linking
+#     external services and saving OPDS catalog logins is disabled
+#   METADATA_API: 'false' to stop sending book titles and authors to metadata.dev
+env:
+  - name: PORT
+    value: '8080'
+  - name: DATABASE_PATH
+    value: /data/crosspoint.db
+
+probes:
+  # Startup budget: 5*30=150 seconds to open the database and run migrations.
+  startup:
+    enabled: true
+    spec:
+      tcpSocket:
+        port: http
+      periodSeconds: 5
+      failureThreshold: 30
+
+  readiness:
+    enabled: true
+    spec:
+      httpGet:
+        path: /healthz
+        port: http
+      timeoutSeconds: 3
+      periodSeconds: 10
+      failureThreshold: 3
+
+  liveness:
+    enabled: true
+    spec:
+      httpGet:
+        path: /healthz
+        port: http
+      timeoutSeconds: 3
+      initialDelaySeconds: 30
+      periodSeconds: 10
+      failureThreshold: 5
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+# Optional pod DNS config, e.g. { options: [{ name: ndots, value: '1' }] }
+dnsConfig: {}
+
+nodeSelector: {}
+
+affinity: {}
+
+tolerations: []
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ''

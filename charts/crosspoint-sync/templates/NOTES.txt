@@ -1,0 +1,20 @@
+CrossPoint Sync {{ .Chart.AppVersion }} is deployed as {{ include "common.fullname" . }} in {{ .Release.Namespace }}.
+{{- if .Values.ingress.enabled }}
+{{- range .Values.ingress.hosts }}
+
+Readers (KOReader, CrossPoint): sync server http://{{ .host }}{{ if $.Values.ingress.tls }} (or https:// if the reader trusts the certificate){{ end }}
+Web app:                        http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}/app/
+{{- end }}
+{{- else }}
+
+Web app: kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "common.fullname" . }} {{ .Values.service.port }}
+         then open http://localhost:{{ .Values.service.port }}/app/
+{{- end }}
+
+Create each account once with Sign Up on a reader (or Register in KOReader),
+then set REGISTRATION_DISABLED=true so nobody else can sign up.
+{{- if not .Values.persistence.data.enabled }}
+
+WARNING: persistence.data is disabled. /data then sits on the read-only root
+filesystem, so CrossPoint Sync cannot create crosspoint.db. Enable persistence.data.
+{{- end }}
