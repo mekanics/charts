@@ -1,5 +1,16 @@
 apiVersion: v1
 entries:
+  bindery:
+  - apiVersion: v2
+    appVersion: 1.57.0
+    created: "2026-12-21T01:47:44.4637115Z"
+    description: A Helm chart for Bindery (ebook manager, Readarr alternative)
+    digest: c2b4c6697387aeafbdec1f7011399080376f5a40b6b692296803f4b565e8989d
+    name: bindery
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/bindery-0.1.0/bindery-0.1.0.tgz
+    version: 0.1.0
   calibre:
   - apiVersion: v2
     appVersion: 8.16.2
@@ -5289,4 +5300,4 @@ entries:
     urls:
     - https://github.com/mekanics/charts/releases/download/work-vacation-planner-1.0.0/work-vacation-planner-1.0.0.tgz
     version: 1.0.0
-generated: "2026-11-19T21:58:16.003457068Z"
+generated: "2026-12-21T01:47:44.464029735Z"
