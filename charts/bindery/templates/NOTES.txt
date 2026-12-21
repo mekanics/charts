@@ -1,0 +1,20 @@
+Bindery {{ .Chart.AppVersion }} is deployed as {{ include "common.fullname" . }} in {{ .Release.Namespace }}.
+{{- if .Values.ingress.enabled }}
+{{- range .Values.ingress.hosts }}
+
+Web UI: http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}
+{{- end }}
+{{- else }}
+
+Web UI: kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "common.fullname" . }} {{ .Values.service.port }}
+        then open http://localhost:{{ .Values.service.port }}
+{{- end }}
+{{- if .Values.ingressOpds.enabled }}
+
+OPDS catalogue (plain HTTP, {{ .Values.ingressOpds.path }} only): http://{{ .Values.ingressOpds.host }}{{ .Values.ingressOpds.path }}
+{{- end }}
+{{- if not .Values.persistence.config.enabled }}
+
+WARNING: persistence.config is disabled. /config then sits on the read-only root
+filesystem, so Bindery cannot create bindery.db. Enable persistence.config.
+{{- end }}
