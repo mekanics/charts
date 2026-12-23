@@ -1,19 +1,8 @@
-# Minimal values for chart-testing CI (ct lint-and-test).
-# Uses a lightweight public image; probes are disabled since the image
-# does not expose a /health endpoint.
-
+# busybox stands in for an MCP server: it answers on the port the default
+# probes use, so they are tested too.
 image:
   repository: busybox
   tag: '1.37'
-
 mcp:
   port: 3000
-  transport: streamable-http
-
-probes:
-  liveness:
-    enabled: false
-  readiness:
-    enabled: false
-  startup:
-    enabled: false
+  command: ['sh', '-c', 'echo ok > /tmp/index.html && exec httpd -f -p 3000 -h /tmp']

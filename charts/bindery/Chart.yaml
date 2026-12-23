@@ -2,6 +2,6 @@ apiVersion: v2
 name: bindery
 description: A Helm chart for Bindery (ebook manager, Readarr alternative)
 type: application
-version: 0.1.0
+version: 0.1.1
 # renovate datasource=docker depName=ghcr.io/vavallee/bindery
 appVersion: '1.57.0'

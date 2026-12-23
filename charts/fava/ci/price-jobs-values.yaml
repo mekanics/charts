@@ -1,0 +1,3 @@
+# Also renders the CronJob, which mounts the same default volume as the app.
+priceUpdateJobs:
+  enabled: true

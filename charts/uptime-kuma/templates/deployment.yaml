@@ -20,6 +20,12 @@ spec:
     type: {{ .Values.strategyType | default "RollingUpdate" }}
     {{- if eq (.Values.strategyType | default "RollingUpdate") "Recreate" }}
     rollingUpdate: null
+    {{- else }}
+    {{- /* Stop the old pod first. Otherwise it keeps writing to the SQLite
+    database until the new pod is ready. */}}
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
     {{- end }}
   template:
     metadata:
@@ -58,7 +64,7 @@ spec:
 
           ports:
             - name: http
-              containerPort: 8989 
+              containerPort: 3001
               protocol: TCP
       
         {{- range $probeName, $probe := .Values.probes }}

@@ -142,6 +142,28 @@ database:
 #    [[ref]](https://github.com/bitnami/charts/tree/main/bitnami/redis)
 redis:
   enabled: true
+  # Bitnami deleted its versioned images from docker.io/bitnami; the pinned tags
+  # only survive in the frozen, unpatched bitnamilegacy archive.
+  image:
+    repository: bitnamilegacy/redis
+  sentinel:
+    image:
+      repository: bitnamilegacy/redis-sentinel
+  metrics:
+    image:
+      repository: bitnamilegacy/redis-exporter
+  volumePermissions:
+    image:
+      repository: bitnamilegacy/os-shell
+  sysctl:
+    image:
+      repository: bitnamilegacy/os-shell
+  kubectl:
+    image:
+      repository: bitnamilegacy/kubectl
+  global:
+    security:
+      allowInsecureImages: true
   auth:
     enabled: false
   master:

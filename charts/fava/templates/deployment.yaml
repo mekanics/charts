@@ -70,7 +70,7 @@ spec:
               mountPath: /bean
       volumes:
         - name: bean-volume
-          {{- toYaml .Values.volume | nindent 10 }}  
+          {{- toYaml (.Values.volume | default (dict "emptyDir" dict)) | nindent 10 }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

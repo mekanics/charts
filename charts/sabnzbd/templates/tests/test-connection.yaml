@@ -11,5 +11,5 @@ spec:
     - name: wget
       image: busybox
       command: ['wget']
-      args: ['{{ include "common.fullname" . }}:{{ .Values.service.port }}']
+      args: ['-q', '-O', '/dev/null', '--header', 'Host: localhost', 'http://{{ include "common.fullname" . }}:{{ .Values.service.port }}/']
   restartPolicy: Never

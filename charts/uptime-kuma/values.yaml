@@ -16,6 +16,8 @@ fullnameOverride: ''
 # Annotations to add to the Deployment resource
 annotations: {}
 
+# Both strategies stop the old pod first, because the database is SQLite on a
+# single volume. Recreate also waits until the old pod is completely gone.
 strategyType: RollingUpdate
 
 serviceAccount:
@@ -113,6 +115,43 @@ persistence:
 env:
   - name: TZ
     value: UTC
+
+## If Uptime Kuma serves HTTPS itself (UPTIME_KUMA_SSL_CERT), add
+## `scheme: HTTPS` to each httpGet below, or the pod restarts in a loop.
+probes:
+  liveness:
+    enabled: true
+    spec:
+      httpGet:
+        path: /
+        port: http
+      ## Same limits as the image's own healthcheck. Long database work can make
+      ## it slow to answer, and a restart would only interrupt that work.
+      periodSeconds: 60
+      timeoutSeconds: 30
+      failureThreshold: 5
+
+  readiness:
+    enabled: true
+    spec:
+      httpGet:
+        path: /
+        port: http
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 5
+
+  startup:
+    enabled: true
+    spec:
+      httpGet:
+        path: /
+        port: http
+      timeoutSeconds: 5
+      ## Up to 5*180=900 seconds: a major upgrade migrates the whole database
+      ## before it serves, and killing it halfway can corrupt it.
+      periodSeconds: 5
+      failureThreshold: 180
 
 resources:
   {}
