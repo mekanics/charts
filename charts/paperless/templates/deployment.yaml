@@ -43,11 +43,14 @@ spec:
               containerPort: {{ .Values.service.port }}
               protocol: TCP
 
+          {{- /* Up to an hour. The first start of a major version migrates the
+          database before it serves; v3 re-reads every document. A restart rolls
+          that back and begins again, so a short limit can loop forever. */}}
           startupProbe:
             httpGet:
               path: /
               port: http
-            failureThreshold: 30
+            failureThreshold: 360
             periodSeconds: 10
           livenessProbe:
             httpGet:
