@@ -700,6 +700,16 @@ entries:
   fava:
   - apiVersion: v2
     appVersion: 0.9.6
+    created: "2026-12-23T15:05:33.997836921Z"
+    description: A Helm chart for fava / beancount
+    digest: 95dfbe3d20833e5c6d4cb7fd026cb23a519a318d2b3ef706394a01aa9f334eaa
+    name: fava
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/fava-0.14.7/fava-0.14.7.tgz
+    version: 0.14.7
+  - apiVersion: v2
+    appVersion: 0.9.6
     created: "2026-12-23T07:53:11.107654875Z"
     description: A Helm chart for fava / beancount
     digest: 062bdaf9d732b69615a2bb2d9206e929468b79db2b67b06b07ddbe510d390456
@@ -1443,6 +1453,30 @@ entries:
     - https://github.com/mekanics/charts/releases/download/openclaw-0.1.0/openclaw-0.1.0.tgz
     version: 0.1.0
   paperless:
+  - apiVersion: v2
+    appVersion: 3.2.1
+    created: "2026-12-23T15:05:34.248272975Z"
+    dependencies:
+    - condition: redis.enabled
+      name: redis
+      repository: https://charts.bitnami.com/bitnami
+      version: 22.0.7
+    description: 'A community-supported supercharged version of paperless: scan, index
+      and archive all your physical documents'
+    digest: 21d30d4b03aeaeb7f22b86f5c02fd349b8345db7d81140449ebd190c7af003e5
+    icon: https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/b948750d558b58018d1d3393db145d162d44fceb/src-ui/src/assets/logo-notext.svg
+    keywords:
+    - documents
+    - ocr
+    - paper
+    kubeVersion: '>=1.22.0-0'
+    name: paperless
+    sources:
+    - https://github.com/paperless-ngx/paperless-ngx
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/paperless-0.23.1/paperless-0.23.1.tgz
+    version: 0.23.1
   - apiVersion: v2
     appVersion: 3.2.1
     created: "2026-12-23T13:26:13.426640609Z"
@@ -3775,6 +3809,16 @@ entries:
   radarr:
   - apiVersion: v2
     appVersion: 6.4.4
+    created: "2026-12-23T15:05:34.476208817Z"
+    description: A Helm chart for radarr
+    digest: b13f8ea9c1d863d7d0f2bd74d588ddfee1edd9e346898130b72c4eebce0ba629
+    name: radarr
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/radarr-0.31.1/radarr-0.31.1.tgz
+    version: 0.31.1
+  - apiVersion: v2
+    appVersion: 6.4.4
     created: "2026-09-21T05:19:23.111577822Z"
     description: A Helm chart for radarr
     digest: 6d717d59d524198e184548cdfc027f6b6b598abbfc3cbc548ed111f57bf34495
@@ -4487,6 +4531,16 @@ entries:
   sabnzbd:
   - apiVersion: v2
     appVersion: 5.2.0
+    created: "2026-12-23T15:05:34.721250708Z"
+    description: A Helm chart for sabnzbd
+    digest: 162fc67c761e3e3b13b5a86623649e86ef4756ffef4f84240ce619886d6345ed
+    name: sabnzbd
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/sabnzbd-0.10.1/sabnzbd-0.10.1.tgz
+    version: 0.10.1
+  - apiVersion: v2
+    appVersion: 5.2.0
     created: "2026-12-23T14:33:20.179707194Z"
     description: A Helm chart for sabnzbd
     digest: 086d98a85b53879660281dfead2823514b27ad0234140a586743833f06cdb117
@@ -4848,6 +4902,16 @@ entries:
   sonarr:
   - apiVersion: v2
     appVersion: 4.0.20
+    created: "2026-12-23T15:05:34.934201142Z"
+    description: A Helm chart for sonarr
+    digest: 2c91fa8f32b42eafa69f399c19bdda95c66498262aa737f4f21c5b565a46e164
+    name: sonarr
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/sonarr-0.6.4/sonarr-0.6.4.tgz
+    version: 0.6.4
+  - apiVersion: v2
+    appVersion: 4.0.20
     created: "2026-09-21T05:17:52.263946278Z"
     description: A Helm chart for sonarr
     digest: 538ddfa336e963dac96c4e8c3b2a392e4319ee1065e947500b44f4782fef4689
@@ -5189,6 +5253,16 @@ entries:
   uptime-kuma:
   - apiVersion: v2
     appVersion: 2.5.13
+    created: "2026-12-23T15:05:35.158450639Z"
+    description: A Helm chart for uptime-kuma
+    digest: e0b17ffa03f2d0a2a5a07b33e8fac109054661c81d58b56f28214c0b3714905a
+    name: uptime-kuma
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/uptime-kuma-0.7.5/uptime-kuma-0.7.5.tgz
+    version: 0.7.5
+  - apiVersion: v2
+    appVersion: 2.5.13
     created: "2026-12-23T14:44:51.984699283Z"
     description: A Helm chart for uptime-kuma
     digest: ef80ca2382481487488206d4c51c304f85725849cffe4652442e52c9bd1e8879
@@ -5481,4 +5555,4 @@ entries:
     urls:
     - https://github.com/mekanics/charts/releases/download/work-vacation-planner-1.0.0/work-vacation-planner-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-23T14:44:51.98550213Z"
+generated: "2026-12-23T15:05:35.159280859Z"
