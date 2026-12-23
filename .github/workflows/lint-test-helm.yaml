@@ -4,9 +4,8 @@ on:
   # No paths filter: this is a required check, and a filtered-out workflow
   # leaves the check pending forever.
   pull_request:
-  # Weekly run of all charts, off to save runner minutes. Start one by hand instead.
-  # schedule:
-  #   - cron: '17 4 * * 1'
+  schedule:
+    - cron: '17 4 * * 1'
   workflow_dispatch:
 
 permissions: {}
