@@ -110,9 +110,13 @@ persistence:
     enabled: false
     # existingClaim: ""
 
-  # -- Configure consume volume settings for the chart under this key.
+  # -- Configure the folder paperless imports from.
+  #    Without existingClaim it is the "consume" folder on the storage volume.
+  #    Paperless deletes each file once imported, and its user must be able to
+  #    write to the volume. On NFS, also set PAPERLESS_CONSUMER_POLLING_INTERVAL.
   consume:
     enabled: false
+    # existingClaim: ""
 
 # -- Additional volumes on the output Deployment definition.
 extraVolumes: []
