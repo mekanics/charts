@@ -1,17 +1,97 @@
-name: Lint and Test Helm Chart
+name: Lint and test charts
 
 on:
-    push:
-        paths:
-            - 'charts/**'
+  # No paths filter: this is a required check, and a filtered-out workflow
+  # leaves the check pending forever.
+  pull_request:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: lint-test-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
-    lint-and-test:
-        runs-on: ubuntu-latest
+  lint-test:
+    name: lint-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      CT_CONFIG: .github/ct.yaml
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
-        steps:
-            - name: Checkout code
-              uses: actions/checkout@v7
+      - name: Reject empty pull requests
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet origin/main...HEAD; then
+            echo "::error::This pull request changes no files, so merging it would release nothing."
+            exit 1
+          fi
 
-            - name: Lint and Test Chart
-              uses: helm/chart-testing-action@v2.8.0
+      - name: Set up Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          # renovate datasource=github-releases depName=helm/helm
+          version: v4.3.3
+
+      - name: Set up chart-testing
+        uses: helm/chart-testing-action@720270857a28afd41e2426521a7801db09e9b510 # v2.9.0
+
+      - name: Decide what to test
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          changed=$(ct list-changed --config "$CT_CONFIG")
+          echo "Changed charts: ${changed:-none}"
+          if [ -n "$changed" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          # A change to the gate itself must prove the gate still works.
+          if [ "$EVENT" != pull_request ] ||
+            ! git diff --quiet origin/main...HEAD -- .github/ct.yaml .github/lintconf.yaml .github/workflows/lint-test-helm.yaml; then
+            echo "all=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lint changed charts
+        if: steps.scope.outputs.changed == 'true'
+        run: ct lint --config "$CT_CONFIG"
+
+      - name: Lint all charts
+        if: steps.scope.outputs.all == 'true'
+        run: ct lint --config "$CT_CONFIG" --all
+
+      - name: Run chart render checks
+        run: |
+          for script in charts/*/ci/*.sh; do
+            echo "::group::$script"
+            bash "$script"
+            echo "::endgroup::"
+          done
+
+      - name: Create kind cluster
+        if: steps.scope.outputs.changed == 'true' || steps.scope.outputs.all == 'true'
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+
+      - name: Create test namespace
+        if: steps.scope.outputs.changed == 'true' || steps.scope.outputs.all == 'true'
+        run: |
+          kubectl create namespace ct
+          # openclaw refuses to start without its Secret; this is a throwaway stub.
+          kubectl -n ct create secret generic openclaw-secrets --from-literal=OPENCLAW_GATEWAY_TOKEN=ci-stub
+
+      - name: Install and upgrade changed charts
+        if: steps.scope.outputs.changed == 'true'
+        run: ct install --config "$CT_CONFIG" --namespace ct
+
+      - name: Install all charts
+        if: steps.scope.outputs.all == 'true'
+        run: ct install --config "$CT_CONFIG" --namespace ct --all --upgrade=false

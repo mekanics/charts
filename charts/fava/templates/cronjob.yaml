@@ -82,7 +82,7 @@ spec:
                 {{- end }}
           volumes:
             - name: bean-volume
-              {{- toYaml $.Values.volume | nindent 14 }}
+              {{- toYaml ($.Values.volume | default (dict "emptyDir" dict)) | nindent 14 }}
 
           restartPolicy: Never
 

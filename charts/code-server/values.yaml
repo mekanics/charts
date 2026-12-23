@@ -152,7 +152,7 @@ lifecycle:
 ## This is meant to allow adding code-server dependencies, like docker-dind.
 extraContainers: |
 # If docker-dind is used, DOCKER_HOST env is mandatory to set in "extraVars"
-#- name: docker-dind
+# - name: docker-dind
 #  image: docker:19.03-dind
 #  imagePullPolicy: IfNotPresent
 #  resources:

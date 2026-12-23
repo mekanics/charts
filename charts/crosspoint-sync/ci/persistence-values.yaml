@@ -1,0 +1,4 @@
+# The root filesystem is read-only, so the app only starts with a volume.
+persistence:
+  data:
+    enabled: true
