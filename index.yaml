@@ -5188,6 +5188,16 @@ entries:
     version: 0.0.1
   uptime-kuma:
   - apiVersion: v2
+    appVersion: 2.5.13
+    created: "2026-12-23T14:44:51.984699283Z"
+    description: A Helm chart for uptime-kuma
+    digest: ef80ca2382481487488206d4c51c304f85725849cffe4652442e52c9bd1e8879
+    name: uptime-kuma
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/uptime-kuma-0.7.4/uptime-kuma-0.7.4.tgz
+    version: 0.7.4
+  - apiVersion: v2
     appVersion: 2.5.5
     created: "2026-12-23T07:53:12.011253416Z"
     description: A Helm chart for uptime-kuma
@@ -5471,4 +5481,4 @@ entries:
     urls:
     - https://github.com/mekanics/charts/releases/download/work-vacation-planner-1.0.0/work-vacation-planner-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-23T14:33:20.180477495Z"
+generated: "2026-12-23T14:44:51.98550213Z"
