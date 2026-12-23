@@ -153,7 +153,10 @@ spec:
             - name: export-volume
               mountPath: /usr/src/paperless/export
             {{- end }}
-            {{- if .consume.enabled }}
+            {{- if and .consume.enabled .consume.existingClaim }}
+            - name: consume-volume
+              mountPath: /usr/src/paperless/consume
+            {{- else if .consume.enabled }}
             - name: storage-volume
               mountPath: /usr/src/paperless/consume
               subPath: consume
@@ -188,9 +191,6 @@ spec:
         - name: consume-volume
           persistentVolumeClaim:
             claimName: {{ .consume.existingClaim }}
-        {{- else if .consume.enabled }}
-        - name: consume-volume
-          emptyDir: {}
         {{- end }}
 
       {{- end }}
