@@ -3,6 +3,16 @@ entries:
   bindery:
   - apiVersion: v2
     appVersion: 1.57.0
+    created: "2026-12-23T07:53:10.403304135Z"
+    description: A Helm chart for Bindery (ebook manager, Readarr alternative)
+    digest: e3e8b3628a0c1768643386d6b82b98c9067bdb5836a723845becbb43ca8f7692
+    name: bindery
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/bindery-0.1.1/bindery-0.1.1.tgz
+    version: 0.1.1
+  - apiVersion: v2
+    appVersion: 1.57.0
     created: "2026-12-21T01:47:44.4637115Z"
     description: A Helm chart for Bindery (ebook manager, Readarr alternative)
     digest: c2b4c6697387aeafbdec1f7011399080376f5a40b6b692296803f4b565e8989d
@@ -264,6 +274,16 @@ entries:
     - https://github.com/mekanics/charts/releases/download/calibre-web-0.1.0/calibre-web-0.1.0.tgz
     version: 0.1.0
   code-server:
+  - apiVersion: v2
+    appVersion: 4.138.0
+    created: "2026-12-23T07:53:10.595259127Z"
+    description: A Helm chart for coder/code-server
+    digest: 1d6f9570f090d95e73ce822e4ee501a09b08d30c038a1ba8ef7ff10a8adaf23f
+    name: code-server
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/code-server-3.52.1/code-server-3.52.1.tgz
+    version: 3.52.1
   - apiVersion: v2
     appVersion: 4.138.0
     created: "2026-09-21T05:17:11.582547653Z"
@@ -657,6 +677,17 @@ entries:
   crosspoint-sync:
   - apiVersion: v2
     appVersion: 0.5.1
+    created: "2026-12-23T07:53:10.891080859Z"
+    description: A Helm chart for CrossPoint Sync (KOReader-compatible reading progress,
+      stats and highlights server)
+    digest: f0e859c6737708ad9409132c90f467528c8cc7b4f9428023d56756face9a8bcf
+    name: crosspoint-sync
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/crosspoint-sync-0.1.1/crosspoint-sync-0.1.1.tgz
+    version: 0.1.1
+  - apiVersion: v2
+    appVersion: 0.5.1
     created: "2026-12-21T14:40:48.101595514Z"
     description: A Helm chart for CrossPoint Sync (KOReader-compatible reading progress,
       stats and highlights server)
@@ -667,6 +698,16 @@ entries:
     - https://github.com/mekanics/charts/releases/download/crosspoint-sync-0.1.0/crosspoint-sync-0.1.0.tgz
     version: 0.1.0
   fava:
+  - apiVersion: v2
+    appVersion: 0.9.6
+    created: "2026-12-23T07:53:11.107654875Z"
+    description: A Helm chart for fava / beancount
+    digest: 062bdaf9d732b69615a2bb2d9206e929468b79db2b67b06b07ddbe510d390456
+    name: fava
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/fava-0.14.6/fava-0.14.6.tgz
+    version: 0.14.6
   - apiVersion: v2
     appVersion: 0.9.6
     created: "2026-10-21T07:03:48.539503403Z"
@@ -1141,6 +1182,22 @@ entries:
   mcp-server:
   - apiVersion: v2
     appVersion: 1.0.0
+    created: "2026-12-23T07:53:11.299079551Z"
+    description: Universal Helm chart for MCP (Model Context Protocol) servers
+    digest: c23ef395651f501e047dafc4ba7574084a1fb93744f84ec9fd8754654a002b2b
+    keywords:
+    - mcp
+    - ai
+    - model-context-protocol
+    maintainers:
+    - name: ajoly
+    name: mcp-server
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/mcp-server-0.1.5/mcp-server-0.1.5.tgz
+    version: 0.1.5
+  - apiVersion: v2
+    appVersion: 1.0.0
     created: "2026-03-29T09:05:19.000067164Z"
     description: Universal Helm chart for MCP (Model Context Protocol) servers
     digest: 3ad15d5c544e968f5f790ebb62c2f40e7faca08df806d8b464643d34dff7ebbb
@@ -1386,6 +1443,30 @@ entries:
     - https://github.com/mekanics/charts/releases/download/openclaw-0.1.0/openclaw-0.1.0.tgz
     version: 0.1.0
   paperless:
+  - apiVersion: v2
+    appVersion: 3.2.1
+    created: "2026-12-23T07:53:11.556383631Z"
+    dependencies:
+    - condition: redis.enabled
+      name: redis
+      repository: https://charts.bitnami.com/bitnami
+      version: 22.0.7
+    description: 'A community-supported supercharged version of paperless: scan, index
+      and archive all your physical documents'
+    digest: 02e9c95eccd5899ce2a7a0d8d57ae630e780f155b96b8549899bd21fa2b013e2
+    icon: https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/b948750d558b58018d1d3393db145d162d44fceb/src-ui/src/assets/logo-notext.svg
+    keywords:
+    - documents
+    - ocr
+    - paper
+    kubeVersion: '>=1.22.0-0'
+    name: paperless
+    sources:
+    - https://github.com/paperless-ngx/paperless-ngx
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/paperless-0.22.1/paperless-0.22.1.tgz
+    version: 0.22.1
   - apiVersion: v2
     appVersion: 3.2.1
     created: "2026-09-21T05:20:16.026380014Z"
@@ -4358,6 +4439,16 @@ entries:
   sabnzbd:
   - apiVersion: v2
     appVersion: 5.1.3
+    created: "2026-12-23T07:53:11.785883214Z"
+    description: A Helm chart for sabnzbd
+    digest: ef4aba6db43d9087316166f210f0c7e6e7f158d11dfa840b4667e23d2513e94b
+    name: sabnzbd
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/sabnzbd-0.9.3/sabnzbd-0.9.3.tgz
+    version: 0.9.3
+  - apiVersion: v2
+    appVersion: 5.1.3
     created: "2026-09-18T05:00:27.065718892Z"
     description: A Helm chart for sabnzbd
     digest: 429661aa6b1765505921fffd27f75db30d42a8d2b1414c13e4f702280db56dc7
@@ -5040,6 +5131,16 @@ entries:
   uptime-kuma:
   - apiVersion: v2
     appVersion: 2.5.5
+    created: "2026-12-23T07:53:12.011253416Z"
+    description: A Helm chart for uptime-kuma
+    digest: 9e63e9d7f6bf39260395b47d8783ed6931d0f104a68c472fe68e2eefa4c8da42
+    name: uptime-kuma
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/uptime-kuma-0.7.3/uptime-kuma-0.7.3.tgz
+    version: 0.7.3
+  - apiVersion: v2
+    appVersion: 2.5.5
     created: "2026-09-18T05:00:11.083581368Z"
     description: A Helm chart for uptime-kuma
     digest: 065d7bdb059b875ef2dc751b991a6bb3deba2b7fa749bfd06253d35f6d3f2c5d
@@ -5312,4 +5413,4 @@ entries:
     urls:
     - https://github.com/mekanics/charts/releases/download/work-vacation-planner-1.0.0/work-vacation-planner-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-21T14:40:48.102711793Z"
+generated: "2026-12-23T07:53:12.013532431Z"
