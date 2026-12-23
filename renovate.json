@@ -1,5 +1,5 @@
 {
-	"extends": ["config:recommended"],
+	"extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
 	"customManagers": [
 		{
 			"customType": "regex",
@@ -13,11 +13,18 @@
 	],
 	"timezone": "Europe/Zurich",
 	"schedule": ["before 11am on Monday"],
+	"packageRules": [
+		{
+			"description": "Leave time for a hijacked release to be noticed. Not for charts/: ghcr.io and lscr.io publish no release dates, so Renovate would hold those updates forever.",
+			"matchFileNames": [".github/**"],
+			"minimumReleaseAge": "7 days"
+		}
+	],
 	"bumpVersions": [
 		{
 			"filePatterns": ["{{packageFileDir}}/Chart.{yaml,yml}"],
 			"matchStrings": ["version:\\s+(?<version>[^\\s]+)"],
-			"bumpType": "{{#if isPatch}}patch{{else}}minor{{/if}}"
+			"bumpType": "{{#if isPatch}}patch{{else}}{{#if isMajor}}major{{else}}minor{{/if}}{{/if}}"
 		}
 	]
 }
