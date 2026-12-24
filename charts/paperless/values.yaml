@@ -16,11 +16,17 @@ fullnameOverride: ''
 # Annotations to add to the Deployment resource
 annotations: {}
 
+# Both strategies stop the old pod first, because two pods would import the same
+# files. RollingUpdate starts the new pod right away, while the old one may take
+# up to 30 seconds to finish. Recreate waits until the old pod is gone, but Helm 4
+# and Argo CD with server-side apply cannot switch an existing Deployment to it.
+# Delete the Deployment first.
 strategyType: RollingUpdate
 
 controller:
   kind: Deployment
-  # -- The number of replicas.
+  # -- The number of replicas. Use only 0 or 1 with the built-in Valkey: every pod
+  #    has its own task queue, so a second one would import the same files again.
   replicas: 1
   # -- Additional annotations for the controller object.
   annotations: {}
@@ -141,40 +147,33 @@ database:
       name: ''
       key: password
 
-# -- Enable and configure redis subchart under this key.
-#    If enabled, the app's Redis env will be set for you.
-#    [[ref]](https://github.com/bitnami/charts/tree/main/bitnami/redis)
-redis:
+# -- Paperless needs a Redis-compatible broker for its background tasks. This
+#    runs Valkey, the one paperless recommends, inside the paperless pod.
+#    It is only reachable from there and stores nothing on disk.
+#    To use your own broker, disable it and set PAPERLESS_REDIS in `env`.
+valkey:
   enabled: true
-  # Bitnami deleted its versioned images from docker.io/bitnami; the pinned tags
-  # only survive in the frozen, unpatched bitnamilegacy archive.
   image:
-    repository: bitnamilegacy/redis
-  sentinel:
-    image:
-      repository: bitnamilegacy/redis-sentinel
-  metrics:
-    image:
-      repository: bitnamilegacy/redis-exporter
-  volumePermissions:
-    image:
-      repository: bitnamilegacy/os-shell
-  sysctl:
-    image:
-      repository: bitnamilegacy/os-shell
-  kubectl:
-    image:
-      repository: bitnamilegacy/kubectl
-  global:
-    security:
-      allowInsecureImages: true
-  auth:
-    enabled: false
-  master:
-    persistence:
-      enabled: false
-  replica:
-    replicaCount: 0
+    repository: docker.io/valkey/valkey
+    tag: 9.2.2-alpine
+    pullPolicy: IfNotPresent
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    runAsGroup: 1000
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      memory: 192Mi
 
 # -- Pod-level affinity. More info [here](https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/#scheduling).
 affinity: {}

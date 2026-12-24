@@ -3,18 +3,13 @@ name: paperless
 description: 'A community-supported supercharged version of paperless: scan, index and archive all your physical documents'
 icon: https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/b948750d558b58018d1d3393db145d162d44fceb/src-ui/src/assets/logo-notext.svg
 type: application
-version: 0.23.1
+version: 1.0.0
 # renovate datasource=docker depName=ghcr.io/paperless-ngx/paperless-ngx
 appVersion: 3.2.1
-kubeVersion: '>=1.22.0-0'
+kubeVersion: '>=1.29.0-0'
 keywords:
   - documents
   - ocr
   - paper
-dependencies:
-  - name: redis
-    repository: https://charts.bitnami.com/bitnami
-    version: 22.0.7
-    condition: redis.enabled
 sources:
   - https://github.com/paperless-ngx/paperless-ngx

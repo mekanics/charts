@@ -4,15 +4,7 @@
 # Needs helm and yq v4.
 set -euo pipefail
 
-source="$(cd "$(dirname "$0")/.." && pwd)"
-chart="$(mktemp -d)"
-trap 'rm -rf "$chart"' EXIT
-
-# CI runs this on every pull request, but only downloads the redis subchart when
-# paperless changed. helm refuses to render without it, so render a copy that
-# does not ask for it; the Deployment does not depend on it.
-cp -R "$source/templates" "$source/values.yaml" "$chart/"
-yq 'del(.dependencies)' "$source/Chart.yaml" >"$chart/Chart.yaml"
+chart="$(cd "$(dirname "$0")/.." && pwd)"
 
 check() {
   local label="$1" expect="$2"
