@@ -1,0 +1,7 @@
+{{- /*
+  Refuses to render with the settings of the Redis subchart that 1.0.0 removed.
+  They would be ignored without an error. This template emits no objects.
+*/ -}}
+{{- if .Values.redis }}
+{{- fail "The `redis` settings were removed in chart 1.0.0. Valkey now runs inside the paperless pod, so delete the `redis` block from your values. To use your own Redis, also set valkey.enabled to false and PAPERLESS_REDIS in env." }}
+{{- end }}

@@ -2,8 +2,6 @@ remote: origin
 target-branch: main
 chart-dirs:
   - charts
-chart-repos:
-  - bitnami=https://charts.bitnami.com/bitnami
 lint-conf: .github/lintconf.yaml
 # ct fails any chart without maintainers, and 15 of 16 have none.
 validate-maintainers: false
