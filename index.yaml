@@ -1455,6 +1455,25 @@ entries:
   paperless:
   - apiVersion: v2
     appVersion: 3.2.1
+    created: "2026-12-24T01:46:16.886524971Z"
+    description: 'A community-supported supercharged version of paperless: scan, index
+      and archive all your physical documents'
+    digest: 957450c49fb8ab5155becf84b60a897e8f75e92689a2ceb39dbaecf9f6c871c6
+    icon: https://raw.githubusercontent.com/paperless-ngx/paperless-ngx/b948750d558b58018d1d3393db145d162d44fceb/src-ui/src/assets/logo-notext.svg
+    keywords:
+    - documents
+    - ocr
+    - paper
+    kubeVersion: '>=1.29.0-0'
+    name: paperless
+    sources:
+    - https://github.com/paperless-ngx/paperless-ngx
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/paperless-1.0.0/paperless-1.0.0.tgz
+    version: 1.0.0
+  - apiVersion: v2
+    appVersion: 3.2.1
     created: "2026-12-23T15:05:34.248272975Z"
     dependencies:
     - condition: redis.enabled
@@ -5555,4 +5574,4 @@ entries:
     urls:
     - https://github.com/mekanics/charts/releases/download/work-vacation-planner-1.0.0/work-vacation-planner-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-23T15:05:35.159280859Z"
+generated: "2026-12-24T01:46:16.888121661Z"
