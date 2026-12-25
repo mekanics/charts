@@ -1,0 +1,11 @@
+# Ingress makes the chart set PAPERLESS_URL, and paperless then refuses requests
+# for any other host. The pod only becomes ready if the probes get past that.
+secretKey:
+  value: ci-only-not-a-secret
+ingress:
+  enabled: true
+  hosts:
+    - host: paperless.example.com
+      paths:
+        - path: /
+          pathType: Prefix
