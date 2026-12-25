@@ -91,20 +91,31 @@ spec:
           {{- /* Up to an hour. The first start of a major version migrates the
           database before it serves; v3 re-reads every document. A restart rolls
           that back and begins again, so a short limit can loop forever. */}}
+          {{- /* All three probes send Host: localhost. By default they send the pod
+          IP, which paperless refuses once PAPERLESS_URL is set. */}}
           startupProbe:
             httpGet:
               path: /
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             failureThreshold: 360
             periodSeconds: 10
           livenessProbe:
             httpGet:
               path: /
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
           readinessProbe:
             httpGet:
               path: /
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
 
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
