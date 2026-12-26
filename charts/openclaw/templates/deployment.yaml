@@ -36,7 +36,7 @@ spec:
       serviceAccountName: {{ include "common.serviceAccountName" . }}
       automountServiceAccountToken: false
       securityContext:
-        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+        {{- include "openclaw.podSecurityContext" . | nindent 8 }}
 
       # ---------------------------------------------------------------
       # Init: seed config from ConfigMap → PVC (conditional — no overwrite)
@@ -53,7 +53,7 @@ spec:
               # fs-safe rejects temp workspaces under a group/world-writable
               # ancestor without the sticky bit. The emptyDir root is 2777
               # and root-owned, so the gateway mounts this subdirectory.
-              mkdir -p /tmp-volume/gateway-tmp && chmod 1777 /tmp-volume/gateway-tmp || { echo "init-config: cannot prepare /tmp-volume/gateway-tmp (mode 1777): tmp volume must be writable by the pod fsGroup" >&2; exit 1; }
+              mkdir -p /tmp-volume/gateway-tmp && chmod 1777 /tmp-volume/gateway-tmp || { echo "init-config: cannot prepare /tmp-volume/gateway-tmp (mode 1777): tmp volume must be writable by the gateway uid" >&2; exit 1; }
               [ -k /tmp-volume/gateway-tmp ] || { echo "init-config: /tmp-volume/gateway-tmp is missing the sticky bit; refusing to start" >&2; exit 1; }
               {{- end }}
               # Only seed if files don't exist yet on the PVC.

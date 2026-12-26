@@ -22,6 +22,9 @@ serviceAccount:
 podAnnotations: {}
 
 podSecurityContext:
+  # A group id, or false to set no fsGroup at all. With false the chart also
+  # leaves out fsGroupChangePolicy. Use false, not null: Helm 4 keeps this
+  # default when a parent chart sets the key to null.
   fsGroup: 1000
   seccompProfile:
     type: RuntimeDefault

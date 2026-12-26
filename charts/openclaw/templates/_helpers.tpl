@@ -75,6 +75,21 @@ and the API rejects a probe that still has both handlers.
 {{- end -}}
 
 {{/*
+Pod security context.
+
+fsGroup: false means no fsGroup, and no fsGroupChangePolicy with it. A
+consumer cannot remove the default with null: Helm 4 keeps a subchart
+default when the parent sets the key to null.
+*/}}
+{{- define "openclaw.podSecurityContext" -}}
+{{- $ctx := .Values.podSecurityContext -}}
+{{- if and (hasKey $ctx "fsGroup") (kindIs "bool" $ctx.fsGroup) (not $ctx.fsGroup) -}}
+{{- $ctx = omit $ctx "fsGroup" "fsGroupChangePolicy" -}}
+{{- end -}}
+{{- toYaml $ctx -}}
+{{- end -}}
+
+{{/*
 Create the name of the service account to use
 */}}
 {{- define "common.serviceAccountName" -}}
