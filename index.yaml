@@ -1289,6 +1289,17 @@ entries:
   openclaw:
   - apiVersion: v2
     appVersion: main-slim
+    created: "2026-12-26T11:19:41.02883674Z"
+    description: OpenClaw AI assistant — gateway with persistent workspace and optional
+      MCP sidecars
+    digest: 6dd2f95642f5a949d1fdd1254f909cb1cb04b8dc83ab8b32de065c61e931c0da
+    name: openclaw
+    type: application
+    urls:
+    - https://github.com/mekanics/charts/releases/download/openclaw-0.7.0/openclaw-0.7.0.tgz
+    version: 0.7.0
+  - apiVersion: v2
+    appVersion: main-slim
     created: "2026-10-15T15:48:40.665958999Z"
     description: OpenClaw AI assistant — gateway with persistent workspace and optional
       MCP sidecars
@@ -5593,4 +5604,4 @@ entries:
     urls:
     - https://github.com/mekanics/charts/releases/download/work-vacation-planner-1.0.0/work-vacation-planner-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-25T08:11:51.958530211Z"
+generated: "2026-12-26T11:19:41.029365495Z"
