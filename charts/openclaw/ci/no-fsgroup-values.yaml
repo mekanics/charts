@@ -1,0 +1,5 @@
+# No fsGroup: for volumes the gateway uid already owns. ct installs the
+# chart once with this file as well.
+podSecurityContext:
+  fsGroup: false
+  fsGroupChangePolicy: OnRootMismatch
